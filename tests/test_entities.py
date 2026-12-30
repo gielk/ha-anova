@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 from homeassistant.components.binary_sensor import DOMAIN as BINARY_SENSOR_DOMAIN
@@ -46,6 +47,7 @@ from homeassistant.const import (
     SERVICE_TURN_ON,
     STATE_OFF,
     STATE_ON,
+    STATE_UNAVAILABLE,
     STATE_UNKNOWN,
 )
 from homeassistant.core import HomeAssistant
@@ -588,6 +590,46 @@ async def test_action_while_offline_fails_without_calling_the_client(
     assert exc_info.value.translation_key == "cooker_offline"
     mock_client.stop.assert_not_awaited()
     assert mock_client.read_state.await_count == 1
+
+
+@pytest.mark.parametrize(
+    ("domain", "key", "service", "data", "client_method"),
+    [
+        ("button", "start_timer", "press", {}, "start_timer"),
+        ("number", "timer", "set_value", {"value": 30}, "set_timer"),
+        (
+            "select",
+            "temperature_unit",
+            "select_option",
+            {"option": "fahrenheit"},
+            "set_unit",
+        ),
+    ],
+)
+async def test_controls_while_offline_fail_with_a_clear_error(
+    hass: HomeAssistant,
+    entity_registry: er.EntityRegistry,
+    init_integration: MockConfigEntry,
+    mock_client: MagicMock,
+    mock_ble_device: MagicMock,
+    domain: str,
+    key: str,
+    service: str,
+    data: dict[str, Any],
+    client_method: str,
+) -> None:
+    """Controls stay available offline and refuse with cooker_offline."""
+    mock_ble_device.return_value = None
+    target = entity_id(entity_registry, domain, key)
+    assert hass.states.get(target).state != STATE_UNAVAILABLE
+
+    with pytest.raises(HomeAssistantError) as exc_info:
+        await hass.services.async_call(
+            domain, service, {ATTR_ENTITY_ID: target, **data}, blocking=True
+        )
+
+    assert exc_info.value.translation_key == "cooker_offline"
+    getattr(mock_client, client_method).assert_not_awaited()
 
 
 async def test_action_success_marks_cooker_online(

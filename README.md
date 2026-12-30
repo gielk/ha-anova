@@ -228,7 +228,7 @@ A cooker that is switched off is normal, not an error. The integration loads any
 
 * The status sensor shows `offline` and the Connection sensor turns off.
 * All sensors keep their last known values. They are stored, so they survive a restart.
-* The timer, the unit select and the buttons are greyed out while the cooker is offline.
+* The timer, the unit select and the buttons stay available and keep their last value. Using one while the cooker is off gives a short "the cooker is offline" message. The dashboard card greys its buttons out.
 * When the cooker is switched on again, Home Assistant polls at once and everything updates.
 
 On a weak signal a single failed poll is ignored. After 3 failed polls in a row the cooker counts as offline. Home Assistant then waits longer between tries. While Bluetooth still sees the cooker it tries again at least once a minute. When Bluetooth cannot see the cooker at all, the wait grows to 5 minutes until the cooker is seen again. For a lasting fix, read [Range and signal](#range-and-signal).
@@ -305,5 +305,5 @@ Updates zie je daarna onder Instellingen, Updates.
 ### Problemen oplossen
 
 1. **De sous vide stick wordt niet gevonden.** Sluit andere apps die met de sous vide stick verbonden zijn. Haal de stekker van de stick even uit het stopcontact en steek hem er weer in. Controleer of je Bluetooth adapter of ESPHome proxy werkt in de Bluetooth integratie.
-2. **Het signaal is zwak of de stick staat uit.** De status wordt offline en de knoppen worden grijs. De sensoren houden hun laatste waarde. Alles komt vanzelf weer terug zodra de stick bereikbaar is. Zet de stick dichterbij, of plaats een ESPHome Bluetooth proxy in de keuken.
+2. **Het signaal is zwak of de stick staat uit.** De status wordt offline. Sensoren, timer en eenheid houden hun laatste waarde. Druk je op een knop terwijl de stick uit staat, dan meldt HA dat de stick offline is. Op de kaart worden de knoppen grijs. Alles komt vanzelf weer terug zodra de stick bereikbaar is. Zet de stick dichterbij, of plaats een ESPHome Bluetooth proxy in de keuken.
 3. **Je wilt meer informatie.** Zet debug logging aan voor custom_components.anova_ble. Download daarna de diagnostics via de drie puntjes op de integratiepagina. Controleer het bestand voordat je het deelt.

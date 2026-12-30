@@ -27,6 +27,9 @@ const { chromium } = loadPlaywright();
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "..", "..");
+const MANIFEST_VERSION = JSON.parse(
+  fs.readFileSync(path.join(REPO, "custom_components/anova_ble/manifest.json"), "utf8"),
+).version;
 const HARNESS = pathToFileURL(path.join(HERE, "harness.html")).href;
 const CARD_FILE = path.join(REPO, "custom_components", "anova_ble", "frontend", "anova-cooker-card.js");
 const IMG_DIR = path.join(REPO, "docs", "images");
@@ -105,7 +108,7 @@ console.log("\n[1] registration, config validation, stub config");
     ["anova-cooker-card", "Anova Cooker Card", true, "https://github.com/gielk/ha-anova"]);
   check("customCards entry has a description", typeof c0.description === "string" && c0.description.length > 10);
   const banner = infoLogs.filter((t) => t.includes("ANOVA-COOKER-CARD"));
-  check("one console.info line with the version", banner.length === 1 && banner[0].includes("0.2.0"), JSON.stringify(banner));
+  check("one console.info line with the version", banner.length === 1 && banner[0].includes(MANIFEST_VERSION), JSON.stringify(banner));
 
   await page.addScriptTag({ path: CARD_FILE }); // load the card a second time
   eq("double loading keeps one customCards entry", await page.evaluate(() => window.customCards.length), 1);

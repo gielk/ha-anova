@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Final, override
+from typing import Final
 
 from homeassistant.const import UnitOfTemperature
 from homeassistant.helpers.device_registry import CONNECTION_BLUETOOTH, DeviceInfo
@@ -23,8 +23,11 @@ class AnovaEntity(CoordinatorEntity[AnovaCoordinator]):
     """Base class for every Anova entity.
 
     ``key`` is both the translation key and the suffix of the unique id.
-    Entities stay available while the cooker is offline and show the last
-    known values; ``state`` is None only before the very first poll.
+    Every entity stays available while the cooker is offline and shows the
+    last known values; ``state_data`` is None only before the very first poll.
+    Home Assistant treats an entity of a device that answers as faulty when it
+    stays unavailable, so controls do not go unavailable either: a command
+    while the cooker is out of range fails with a clear error instead.
     """
 
     _attr_has_entity_name = True
@@ -55,13 +58,3 @@ class AnovaEntity(CoordinatorEntity[AnovaCoordinator]):
         """Return the last known cooker unit, Celsius before the first poll."""
         data = self.coordinator.data
         return data.unit if data else TemperatureUnit.CELSIUS
-
-
-class AnovaControlEntity(AnovaEntity):
-    """An entity that only sends commands: unavailable while offline."""
-
-    @property
-    @override
-    def available(self) -> bool:
-        """Return True while the cooker answers."""
-        return super().available and self.coordinator.online

@@ -159,8 +159,8 @@ async def test_offline_after_three_failures(
     assert coordinator.last_exception is None
     assert coordinator.data is last_data
     assert hass.states.get(STATUS_ID).state == "offline"
-    # The other values are frozen and every entity of the cooker is available,
-    # except the controls.
+    # The other values are frozen and every entity of the cooker stays
+    # available, controls included.
     assert hass.states.get(CLIMATE_ID).state == "heat"
     assert hass.states.get(CLIMATE_ID).attributes[ATTR_CURRENT_TEMPERATURE] == 54.2
     assert hass.states.get(CLIMATE_ID).attributes.get(ATTR_HVAC_ACTION) is None
@@ -172,8 +172,7 @@ async def test_offline_after_three_failures(
     for entry in entries:
         if entry.disabled:
             continue
-        expected = entry.domain in ("button", "number", "select")
-        assert (hass.states.get(entry.entity_id).state == STATE_UNAVAILABLE) is expected
+        assert hass.states.get(entry.entity_id).state != STATE_UNAVAILABLE
 
 
 async def test_backoff_grows_and_is_capped(

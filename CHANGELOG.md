@@ -7,6 +7,13 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-30
+
+### Fixed
+
+* The timer, the unit select and the timer buttons no longer turn unavailable while the cooker is off. Home Assistant reported them as missing values because the rest of the device keeps answering. They now keep their last value like the sensors, and using one while the cooker is out of range gives a clear "the cooker is offline" message.
+* The test requirements pin the Bluetooth libraries to the versions of Home Assistant 2026.10.4, so a fresh install of the tests works again.
+
 ## [0.2.0] - 2026-11-16
 
 ### Changed
@@ -46,6 +53,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 * Works with local Bluetooth adapters and ESPHome Bluetooth proxies.
 * English and Dutch translations.
 
-[Unreleased]: https://github.com/gielk/ha-anova/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/gielk/ha-anova/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/gielk/ha-anova/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/gielk/ha-anova/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/gielk/ha-anova/releases/tag/v0.1.0

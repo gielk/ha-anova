@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import AnovaConfigEntry, AnovaData
-from .entity import AnovaControlEntity
+from .entity import AnovaEntity
 from .protocol import TemperatureUnit
 
 PARALLEL_UPDATES = 1
@@ -31,7 +31,7 @@ async def async_setup_entry(
     async_add_entities([AnovaTemperatureUnitSelect(entry.runtime_data)])
 
 
-class AnovaTemperatureUnitSelect(AnovaControlEntity, SelectEntity):
+class AnovaTemperatureUnitSelect(AnovaEntity, SelectEntity):
     """Switch the cooker between Celsius and Fahrenheit."""
 
     _attr_entity_category = EntityCategory.CONFIG

@@ -17,7 +17,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import AnovaConfigEntry, AnovaData
-from .entity import AnovaControlEntity
+from .entity import AnovaEntity
 from .protocol import (
     TIMER_MAX_MINUTES,
     TIMER_MIN_MINUTES,
@@ -61,7 +61,7 @@ async def async_setup_entry(
     async_add_entities(AnovaNumber(data, description) for description in NUMBERS)
 
 
-class AnovaNumber(AnovaControlEntity, NumberEntity):
+class AnovaNumber(AnovaEntity, NumberEntity):
     """A number that is set on the cooker."""
 
     entity_description: AnovaNumberEntityDescription

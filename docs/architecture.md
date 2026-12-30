@@ -117,7 +117,9 @@ device info with `connections={(CONNECTION_BLUETOOTH, address)}`,
 manufacturer `Anova Culinary`, model from `AnovaDeviceInfo.model`,
 `sw_version` from firmware. Sensors, binary sensors and climate show the
 last known values while offline (climate `hvac_action` is None then).
-Buttons, number and select are unavailable while offline.
+Buttons, number and select stay available too (Home Assistant flags an
+entity that stays unavailable while its device answers). A command while
+Bluetooth cannot see the cooker fails with the `cooker_offline` error.
 `PARALLEL_UPDATES = 0` on read only platforms,
 `1` on platforms with actions.
 

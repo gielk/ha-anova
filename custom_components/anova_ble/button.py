@@ -11,7 +11,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .coordinator import AnovaConfigEntry, AnovaData
-from .entity import AnovaControlEntity
+from .entity import AnovaEntity
 from .protocol import AnovaClient
 
 PARALLEL_UPDATES = 1
@@ -46,7 +46,7 @@ async def async_setup_entry(
     async_add_entities(AnovaButton(data, description) for description in BUTTONS)
 
 
-class AnovaButton(AnovaControlEntity, ButtonEntity):
+class AnovaButton(AnovaEntity, ButtonEntity):
     """A button that sends a command to the cooker."""
 
     entity_description: AnovaButtonEntityDescription

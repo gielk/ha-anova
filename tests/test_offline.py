@@ -122,7 +122,8 @@ async def test_setup_with_cooker_missing(
         ).attributes[ATTR_UNIT_OF_MEASUREMENT]
         == "°C"
     )
-    # Controls cannot be used, the thermostat stays available.
+    # Controls stay available too: Home Assistant flags an entity that stays
+    # unavailable while the device answers. They have no value yet.
     for domain, key in (
         ("button", "start_timer"),
         ("button", "stop_timer"),
@@ -130,7 +131,7 @@ async def test_setup_with_cooker_missing(
         ("select", "temperature_unit"),
     ):
         state = hass.states.get(entity_id(entity_registry, domain, key))
-        assert state.state == STATE_UNAVAILABLE, key
+        assert state.state == STATE_UNKNOWN, key
     climate = hass.states.get(CLIMATE_ID)
     assert climate.state != STATE_UNAVAILABLE
     assert climate.attributes[ATTR_CURRENT_TEMPERATURE] is None
@@ -175,9 +176,10 @@ async def test_restore_from_storage(
     assert value("binary_sensor", "cooking") == STATE_ON
     assert value("binary_sensor", "timer_running") == STATE_ON
     assert value("binary_sensor", "online") == STATE_OFF
-    # Frozen, but not controllable.
-    assert value("number", "timer") == STATE_UNAVAILABLE
-    assert value("select", "temperature_unit") == STATE_UNAVAILABLE
+    # Controls are frozen as well, and stay available.
+    assert float(value("number", "timer")) == 45
+    assert value("select", "temperature_unit") == "celsius"
+    assert value("button", "start_timer") != STATE_UNAVAILABLE
     device = device_registry.async_get_device_by_connection(
         (CONNECTION_BLUETOOTH, ADDRESS), mock_config_entry.entry_id
     )
